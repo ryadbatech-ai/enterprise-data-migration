@@ -18,6 +18,7 @@ from src.validation.reference_integrity import (
 )
 from src.validation.duplicates import get_duplicate_external_ids
 from src.validation.mandatory_fields import get_missing_mandatory_records
+from src.validation.quality_gate import select_valid_records
 from src.exports.writers import write_local_csv
 
 
@@ -77,12 +78,7 @@ def run_local_pipeline():
     logs["ERR_DUPLICATE_EXTERNAL_ID"] = get_duplicate_external_ids(target)
     logs["ERR_MANDATORY_FIELDS"] = get_missing_mandatory_records(target)
 
-    valid_records = (
-        target
-        .filter("City_Code is not null")
-        .filter("Target_Status is not null")
-        .filter("Clean_Customer_ID is not null")
-    )
+    valid_records = select_valid_records(processed, target)
 
     timestamp = datetime.now(ZoneInfo("Europe/Paris")).strftime("%Y%m%d_%H%M")
     write_local_csv(valid_records, output / f"crm_ready_records_{timestamp}.csv")

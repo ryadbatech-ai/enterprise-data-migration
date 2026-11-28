@@ -32,6 +32,7 @@ This repository is a portfolio project inspired by real enterprise migration con
 - Duplicate external ID detection with diagnostic columns
 - Mandatory field validation with missing-field details
 - Rejection logs by anomaly type
+- Blocking quality gate: records with invalid references, missing mandatory fields or duplicate target keys are excluded from the CRM-ready export
 - Local CSV export and optional Delta Lake export for Databricks deployments
 - GitHub Actions CI for automated tests
 
@@ -151,6 +152,10 @@ python -m src.main --local
 
 The local run writes CRM-ready records and data-quality logs into the `outputs/` folder.
 The local demo writes CSV outputs for easy inspection.
+
+The local writer uses `toPandas()` deliberately because the sample is tiny. For
+larger datasets, use `write_distributed_csv()` from `src/exports/writers.py`;
+it writes Spark part files without collecting the dataset on the driver.
 
 For Databricks deployments, the export layer also provides an optional `write_delta_table()` function to persist datasets as partitioned Delta Lake tables.
 

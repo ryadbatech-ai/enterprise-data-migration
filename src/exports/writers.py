@@ -14,8 +14,14 @@ def write_json_logs(logs: dict, base_path: str):
 
 
 def write_local_csv(df, path: str):
+    """Small sample-data export only; toPandas collects rows on the driver."""
     Path(path).parent.mkdir(parents=True, exist_ok=True)
     df.toPandas().to_csv(path, index=False)
+
+
+def write_distributed_csv(df, output_dir: str, mode: str = "overwrite") -> None:
+    """Scalable Spark CSV export (a directory containing part files)."""
+    df.write.mode(mode).option("header", True).option("encoding", "UTF-8").csv(output_dir)
     
 def write_delta_table(df, output_path: str, partition_by: str = "Region_Code") -> None:
     """

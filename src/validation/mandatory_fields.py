@@ -17,10 +17,7 @@ def add_missing_fields_column(df: DataFrame, fields: list[str] | None = None) ->
         for field in fields
     ])
 
-    return df.withColumn(
-        "missing_mandatory_fields",
-        F.expr("filter(missing_mandatory_fields_raw, x -> x is not null)")
-    ) if False else df.withColumn("missing_mandatory_fields_raw", missing_array).withColumn(
+    return df.withColumn("missing_mandatory_fields_raw", missing_array).withColumn(
         "missing_mandatory_fields",
         F.expr("filter(missing_mandatory_fields_raw, x -> x is not null)")
     ).drop("missing_mandatory_fields_raw")
